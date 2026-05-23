@@ -1,0 +1,4 @@
+interface:
+  display_name: "Snapptrip Smart Sorting"
+  short_description: "Continue the ticket ranking prototype"
+  default_prompt: "Use $snapptrip-smart-sorting-continuation to continue the Snapptrip Smart Sorting ticket-ranking prototype."
