@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model SearchQuery {
+  id                     String           @id @default(cuid())
+  originCode             String
+  originCityFa           String
+  originAirportCode      String
+  destinationCode        String
+  destinationCityFa      String
+  destinationAirportCode String
+  departureDate          DateTime
+  adultCount             Int              @default(1)
+  childCount             Int              @default(0)
+  infantCount            Int              @default(0)
+  cabinType              String           @default("ECONOMY")
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  tickets                TicketSolution[]
+  rankingRuns            RankingRun[]
+}
+
+model TicketSolution {
+  id                     String      @id @default(cuid())
+  searchQueryId          String
+  airlineName            String
+  airlineNameFa          String?
+  airlineCode            String
+  flightNumber           String
+  originAirportCode      String
+  destinationAirportCode String
+  departureTime          String
+  arrivalTime            String
+  durationMinutes        Int
+  stops                  Int
+  baggageKg              Int
+  fareType               String
+  cabinType              String
+  seatCount              Int
+  price                  Int
+  originalPrice          Int?
+  refundable             Boolean     @default(false)
+  charter                Boolean     @default(false)
+  manualRelevance        Int         @default(0)
+  smartScore             Float?
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+  searchQuery            SearchQuery @relation(fields: [searchQueryId], references: [id], onDelete: Cascade)
+
+  @@index([searchQueryId])
+}
+
+model RankingRun {
+  id              String       @id @default(cuid())
+  searchQueryId   String?
+  modelType       String
+  ndcgAt5Price    Float
+  ndcgAt5Smart    Float
+  ndcgAt10Price   Float
+  ndcgAt10Smart   Float
+  featureConfig   String
+  createdAt       DateTime     @default(now())
+  searchQuery     SearchQuery? @relation(fields: [searchQueryId], references: [id], onDelete: SetNull)
+}

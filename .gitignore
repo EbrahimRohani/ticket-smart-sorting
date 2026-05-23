@@ -1,0 +1,13 @@
+node_modules
+.next
+.env
+.env*.local
+prisma/dev.db
+prisma/dev.db-journal
+__pycache__
+.pytest_cache
+.ruff_cache
+*.pyc
+dist
+coverage
+tsconfig.tsbuildinfo
