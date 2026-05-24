@@ -19,6 +19,10 @@ export function FlightCard({ ticket }: Props) {
     ticket.originalPrice && ticket.originalPrice > ticket.price
       ? Math.round(((ticket.originalPrice - ticket.price) / ticket.originalPrice) * 100)
       : null;
+  const smartScoreLabel =
+    ticket.smartScore === null
+      ? "نیازمند به‌روزرسانی"
+      : toPersianDigits(ticket.smartScore.toFixed(2));
 
   return (
     <article className="flight-card">
@@ -68,7 +72,7 @@ export function FlightCard({ ticket }: Props) {
               مرحله قیف {toPersianDigits(ticket.funnelStage)}: {funnelStageLabel(ticket.funnelStage)}
             </span>
             <span className="badge">
-              رتبه هوشمند {toPersianDigits((ticket.smartScore ?? 0).toFixed(2))}
+              رتبه هوشمند {smartScoreLabel}
             </span>
           </div>
         </div>
@@ -94,6 +98,7 @@ export function FlightCard({ ticket }: Props) {
           </div>
           <FunnelProgressButton
             ticketId={ticket.id}
+            searchQueryId={ticket.searchQueryId}
             initialStage={ticket.funnelStage}
             airlineName={ticket.airlineName}
             flightNumber={ticket.flightNumber}

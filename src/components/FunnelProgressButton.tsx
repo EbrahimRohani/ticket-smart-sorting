@@ -12,6 +12,7 @@ import { toPersianDigits } from "@/lib/format";
 
 type Props = {
   ticketId: string;
+  searchQueryId: string;
   initialStage: number;
   airlineName: string;
   flightNumber: string;
@@ -19,6 +20,7 @@ type Props = {
 
 export function FunnelProgressButton({
   ticketId,
+  searchQueryId,
   initialStage,
   airlineName,
   flightNumber
@@ -52,6 +54,18 @@ export function FunnelProgressButton({
 
       if (!response.ok) {
         throw new Error("Failed to save funnel stage.");
+      }
+
+      const rankingResponse = await fetch("/api/ranking/run", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ searchQueryId })
+      });
+
+      if (!rankingResponse.ok) {
+        router.refresh();
+        setError("مرحله قیف ذخیره شد، اما رتبه هوشمند به‌روزرسانی نشد.");
+        return;
       }
 
       setOpen(false);
