@@ -1,0 +1,3 @@
+display_name: Snapptrip Smart Sorting
+short_description: Continue the Snapptrip ticket Smart Sorting prototype.
+default_prompt: Use the snapptrip-smart-sorting skill to continue the Smart Sorting prototype from its current Next.js, SQLite/Prisma, and FastAPI ranking architecture.
