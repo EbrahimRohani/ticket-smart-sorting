@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clampFunnelStage } from "@/lib/funnel";
 import { prisma } from "@/lib/prisma";
 import { ticketSchema } from "@/lib/validation";
 
@@ -15,9 +16,17 @@ export async function PUT(request: Request, context: RouteContext) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
+  const data = { ...parsed.data };
+  if ("funnelStage" in data || "manualRelevance" in data) {
+    const funnelStage = clampFunnelStage(data.funnelStage ?? data.manualRelevance);
+    data.funnelStage = funnelStage;
+    data.manualRelevance = funnelStage;
+    data.smartScore = null;
+  }
+
   const ticket = await prisma.ticketSolution.update({
     where: { id },
-    data: parsed.data
+    data
   });
 
   return NextResponse.json({ ticket });

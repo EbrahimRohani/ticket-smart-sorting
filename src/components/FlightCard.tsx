@@ -1,5 +1,6 @@
 import type { TicketSolution } from "@prisma/client";
 import { BriefcaseBusiness, CalendarDays, Clock3, Plane, UserRoundCheck } from "lucide-react";
+import { funnelStageLabel } from "@/lib/funnel";
 import {
   cabinLabel,
   fareTypeLabel,
@@ -7,6 +8,7 @@ import {
   formatPrice,
   toPersianDigits
 } from "@/lib/format";
+import { FunnelProgressButton } from "./FunnelProgressButton";
 
 type Props = {
   ticket: TicketSolution;
@@ -62,7 +64,9 @@ export function FlightCard({ ticket }: Props) {
             {ticket.flightNumber}
           </span>
           <div className="badges">
-            <span className="badge">امتیاز {toPersianDigits(ticket.manualRelevance)}</span>
+            <span className="badge">
+              مرحله قیف {toPersianDigits(ticket.funnelStage)}: {funnelStageLabel(ticket.funnelStage)}
+            </span>
             <span className="badge">
               رتبه هوشمند {toPersianDigits((ticket.smartScore ?? 0).toFixed(2))}
             </span>
@@ -88,9 +92,12 @@ export function FlightCard({ ticket }: Props) {
             ) : null}
             <div className="price">{formatPrice(ticket.price)}</div>
           </div>
-          <a className="primary-button" href="#">
-            مشاهده پرواز
-          </a>
+          <FunnelProgressButton
+            ticketId={ticket.id}
+            initialStage={ticket.funnelStage}
+            airlineName={ticket.airlineName}
+            flightNumber={ticket.flightNumber}
+          />
         </div>
       </footer>
     </article>

@@ -47,6 +47,7 @@ model TicketSolution {
   originalPrice          Int?
   refundable             Boolean     @default(false)
   charter                Boolean     @default(false)
+  funnelStage            Int         @default(0)
   manualRelevance        Int         @default(0)
   smartScore             Float?
   createdAt              DateTime    @default(now())

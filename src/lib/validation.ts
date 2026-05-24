@@ -20,6 +20,7 @@ export const ticketSchema = z.object({
   originalPrice: z.coerce.number().int().min(0).optional().nullable(),
   refundable: z.coerce.boolean().default(false),
   charter: z.coerce.boolean().default(false),
-  manualRelevance: z.coerce.number().int().min(0).max(4).default(0),
+  funnelStage: z.coerce.number().int().default(0),
+  manualRelevance: z.coerce.number().int().default(0),
   smartScore: z.coerce.number().optional().nullable()
 });

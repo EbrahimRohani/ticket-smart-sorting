@@ -26,7 +26,7 @@ app = FastAPI(title="Snapptrip Smart Sorting Ranker")
 
 class TicketPayload(BaseModel):
     id: str
-    relevance: int = Field(ge=0, le=4)
+    relevance: int = Field(ge=0, le=7)
     features: Dict[str, float]
 
 

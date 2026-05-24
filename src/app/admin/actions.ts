@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { clampFunnelStage } from "@/lib/funnel";
 import { runRankingForSearch } from "@/lib/ranking-service";
 import { prisma } from "@/lib/prisma";
 
@@ -30,6 +31,7 @@ export async function createSearchAction(formData: FormData) {
 export async function createTicketAction(formData: FormData) {
   const searchQueryId = text(formData, "searchQueryId");
   const search = await prisma.searchQuery.findUniqueOrThrow({ where: { id: searchQueryId } });
+  const funnelStage = clampFunnelStage(formData.get("funnelStage") ?? formData.get("manualRelevance"));
 
   await prisma.ticketSolution.create({
     data: {
@@ -50,7 +52,8 @@ export async function createTicketAction(formData: FormData) {
       seatCount: number(formData, "seatCount", 9),
       price: number(formData, "price", 25000000),
       originalPrice: optionalNumber(formData, "originalPrice"),
-      manualRelevance: number(formData, "manualRelevance", 0),
+      funnelStage,
+      manualRelevance: funnelStage,
       smartScore: null
     }
   });
@@ -63,6 +66,7 @@ export async function createTicketAction(formData: FormData) {
 export async function updateTicketAction(formData: FormData) {
   const id = text(formData, "ticketId");
   const searchQueryId = text(formData, "searchQueryId");
+  const funnelStage = clampFunnelStage(formData.get("funnelStage") ?? formData.get("manualRelevance"));
 
   await prisma.ticketSolution.update({
     where: { id },
@@ -78,7 +82,8 @@ export async function updateTicketAction(formData: FormData) {
       seatCount: number(formData, "seatCount", 9),
       price: number(formData, "price", 25000000),
       originalPrice: optionalNumber(formData, "originalPrice"),
-      manualRelevance: number(formData, "manualRelevance", 0),
+      funnelStage,
+      manualRelevance: funnelStage,
       smartScore: null
     }
   });

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrainCircuit, Home, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
 import { createSearchAction, createTicketAction, deleteTicketAction, runRankingAction, updateTicketAction } from "./actions";
+import { funnelStageLabel } from "@/lib/funnel";
 import { formatJalaliDate, formatPrice, toPersianDigits } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 
@@ -113,7 +114,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                   <Field label="صندلی" name="seatCount" type="number" defaultValue="9" />
                   <Field label="قیمت" name="price" type="number" defaultValue="25000000" />
                   <Field label="قیمت قبل" name="originalPrice" type="number" />
-                  <Field label="Relevance 0-4" name="manualRelevance" type="number" defaultValue="0" />
+                  <Field label="مرحله قیف 0-7" name="funnelStage" type="number" defaultValue="0" />
                   <input type="hidden" name="fareType" value="SYSTEM" />
                   <button className="secondary-button" type="submit">
                     <Plus size={15} />
@@ -133,7 +134,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     <Field label="Arr" name="arrivalTime" defaultValue={ticket.arrivalTime} compact />
                     <Field label="Dur" name="durationMinutes" type="number" defaultValue={String(ticket.durationMinutes)} compact />
                     <Field label="Price" name="price" type="number" defaultValue={String(ticket.price)} compact />
-                    <Field label="Rel" name="manualRelevance" type="number" defaultValue={String(ticket.manualRelevance)} compact />
+                    <Field label="Funnel" name="funnelStage" type="number" defaultValue={String(ticket.funnelStage)} compact />
                     <input type="hidden" name="stops" value={ticket.stops} />
                     <input type="hidden" name="baggageKg" value={ticket.baggageKg} />
                     <input type="hidden" name="seatCount" value={ticket.seatCount} />
@@ -151,6 +152,15 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     </button>
                   </form>
                 ))}
+
+                <div className="funnel-legend">
+                  <strong>راهنمای مرحله قیف:</strong>
+                  {Array.from({ length: 8 }, (_, stage) => (
+                    <span key={stage}>
+                      {toPersianDigits(stage)}: {funnelStageLabel(stage)}
+                    </span>
+                  ))}
+                </div>
 
                 <h2 style={{ marginTop: 28 }}>آخرین اجراها</h2>
                 <div className="search-list">

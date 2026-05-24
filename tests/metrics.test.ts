@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { clampFunnelStage, deriveFunnelSelection, deriveFunnelStage } from "../src/lib/funnel";
 import { dcg, ndcg } from "../src/lib/metrics";
 import { evaluateOrders, sortByPrice, sortBySmartScore, type RankableTicket } from "../src/lib/ranking";
 
@@ -8,7 +9,23 @@ test("dcg gives higher weight to relevant items near the top", () => {
 });
 
 test("ndcg is perfect when labels are already ideally ordered", () => {
-  assert.equal(ndcg([4, 3, 2, 1], 4), 1);
+  assert.equal(ndcg([7, 6, 3, 1], 4), 1);
+});
+
+test("funnel selection is cumulative", () => {
+  assert.deepEqual(deriveFunnelSelection(5), [true, true, true, true, true, false, false]);
+});
+
+test("unchecking a lower funnel stage reduces progress to the previous step", () => {
+  const checked = deriveFunnelSelection(6);
+  checked[2] = false;
+
+  assert.equal(deriveFunnelStage(checked), 2);
+});
+
+test("funnel stage is clamped to the supported range", () => {
+  assert.equal(clampFunnelStage(-2), 0);
+  assert.equal(clampFunnelStage(10), 7);
 });
 
 test("smart sorting can beat price sorting on labeled tickets", () => {
@@ -32,7 +49,7 @@ test("smart sorting can beat price sorting on labeled tickets", () => {
       baggageKg: 30,
       seatCount: 9,
       departureTime: "10:00",
-      manualRelevance: 4,
+      manualRelevance: 7,
       smartScore: 0.9
     },
     {
@@ -43,7 +60,7 @@ test("smart sorting can beat price sorting on labeled tickets", () => {
       baggageKg: 25,
       seatCount: 9,
       departureTime: "12:00",
-      manualRelevance: 3,
+      manualRelevance: 5,
       smartScore: 0.7
     }
   ];

@@ -18,6 +18,7 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 9,
     price: 20369900,
+    funnelStage: 3,
     manualRelevance: 3
   },
   {
@@ -34,7 +35,8 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 5,
     price: 20529200,
-    manualRelevance: 4
+    funnelStage: 7,
+    manualRelevance: 7
   },
   {
     airlineName: "Caspian",
@@ -50,7 +52,8 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 9,
     price: 23279900,
-    manualRelevance: 4
+    funnelStage: 6,
+    manualRelevance: 6
   },
   {
     airlineName: "Caspian",
@@ -66,7 +69,8 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 9,
     price: 23292800,
-    manualRelevance: 3
+    funnelStage: 5,
+    manualRelevance: 5
   },
   {
     airlineName: "Meraj",
@@ -83,7 +87,8 @@ const baseTickets = [
     seatCount: 9,
     price: 23754400,
     originalPrice: 23997200,
-    manualRelevance: 3
+    funnelStage: 4,
+    manualRelevance: 4
   },
   {
     airlineName: "Iran Air",
@@ -99,7 +104,8 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 6,
     price: 23893600,
-    manualRelevance: 4
+    funnelStage: 7,
+    manualRelevance: 7
   },
   {
     airlineName: "Mahan Air",
@@ -115,7 +121,8 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 7,
     price: 30418000,
-    manualRelevance: 3
+    funnelStage: 4,
+    manualRelevance: 4
   },
   {
     airlineName: "Pegasus",
@@ -131,7 +138,8 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 4,
     price: 31850000,
-    manualRelevance: 1
+    funnelStage: 2,
+    manualRelevance: 2
   },
   {
     airlineName: "Turkish Airlines",
@@ -147,7 +155,8 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 8,
     price: 38990000,
-    manualRelevance: 4
+    funnelStage: 7,
+    manualRelevance: 7
   },
   {
     airlineName: "AJet",
@@ -163,6 +172,7 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 3,
     price: 19012000,
+    funnelStage: 0,
     manualRelevance: 0
   },
   {
@@ -179,6 +189,7 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 6,
     price: 26240000,
+    funnelStage: 1,
     manualRelevance: 1
   },
   {
@@ -195,7 +206,8 @@ const baseTickets = [
     cabinType: "ECONOMY",
     seatCount: 9,
     price: 43250000,
-    manualRelevance: 2
+    funnelStage: 3,
+    manualRelevance: 3
   }
 ];
 
@@ -223,6 +235,7 @@ async function main() {
   const scoreInput = baseTickets.map((ticket, index) => ({
     ...ticket,
     id: String(index),
+    funnelStage: ticket.funnelStage,
     smartScore: null
   }));
   const scores = fallbackScores(scoreInput);

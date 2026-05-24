@@ -581,6 +581,11 @@ button {
   font-weight: 700;
 }
 
+.primary-button:disabled {
+  cursor: progress;
+  opacity: 0.72;
+}
+
 .filters-panel {
   position: sticky;
   top: 80px;
@@ -824,6 +829,18 @@ button {
   background: #fff7f8;
 }
 
+.icon-button {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-outline);
+  border-radius: 999px;
+  color: var(--color-text-high);
+  background: #fff;
+}
+
 .search-list {
   display: grid;
   gap: 10px;
@@ -848,6 +865,138 @@ button {
   align-items: end;
   padding: 12px 0;
   border-bottom: 1px solid var(--color-outline);
+}
+
+.funnel-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px solid var(--color-outline);
+  border-radius: 8px;
+  color: var(--color-text-medium);
+  background: #fafbff;
+  font-size: 12px;
+}
+
+.funnel-legend strong {
+  color: var(--color-text-high);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(4, 10, 31, 0.36);
+}
+
+.funnel-modal {
+  width: min(100%, 460px);
+  border: 1px solid var(--color-outline);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(4, 10, 31, 0.2);
+}
+
+.funnel-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid var(--color-outline);
+}
+
+.funnel-modal-header h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 24px;
+}
+
+.funnel-modal-header p {
+  margin: 4px 0 0;
+  color: var(--color-text-medium);
+  font-size: 13px;
+}
+
+.funnel-stage-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 20px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--color-secondary);
+  background: #f5f5ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.funnel-checklist {
+  display: grid;
+  gap: 8px;
+  padding: 16px 20px 4px;
+}
+
+.funnel-step {
+  min-height: 42px;
+  display: grid;
+  grid-template-columns: 24px 28px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-outline);
+  border-radius: 8px;
+  color: var(--color-text-high);
+  background: #fff;
+  font-size: 14px;
+}
+
+.funnel-step input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-secondary);
+}
+
+.funnel-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--color-secondary);
+  background: #f5f5ff;
+  font-weight: 800;
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 20px 20px;
+}
+
+.form-error {
+  margin: 10px 20px 0;
+  color: var(--color-primary);
+  font-size: 13px;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 1100px) {

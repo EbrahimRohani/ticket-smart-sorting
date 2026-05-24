@@ -29,10 +29,20 @@ Then set `RANKING_SERVICE_URL=http://127.0.0.1:8001` in `.env` and click `اجر
 ## Main surfaces
 
 - `/` shows the Snapptrip-style international flight results page.
-- `/admin` manages search routes, ticket solutions, manual relevance labels, and ranking runs.
+- `/admin` manages search routes, ticket solutions, funnel-stage relevance labels, and ranking runs.
 - `/api/results?searchId=&sort=price|smart` returns ordered ticket data.
 - `/api/ranking/run` triggers ranking and persists smart scores plus NDCG metrics.
 
 ## NDCG v1
 
-Manual relevance labels use a `0-4` scale per ticket solution. The prototype computes NDCG@5 and NDCG@10 for both the current baseline price order and the smart-ranked order.
+Ticket relevance is derived from the deepest reached funnel step, using a `0-7` scale:
+
+1. solution detail clicked
+2. solution selected
+3. passengers info confirmed
+4. book succeed
+5. payment created
+6. payment succeed
+7. issue succeed
+
+Click `مشاهده پرواز` on a result card to open the funnel-stage modal. The prototype computes NDCG@5 and NDCG@10 for both the current baseline price order and the smart-ranked order.
