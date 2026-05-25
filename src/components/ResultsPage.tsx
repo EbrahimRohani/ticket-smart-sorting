@@ -14,10 +14,9 @@ type Props = {
   allTickets: TicketSolution[];
   sort: "price" | "smart";
   metrics: {
-    ndcgAt5Price: number;
-    ndcgAt5Smart: number;
-    ndcgAt10Price: number;
-    ndcgAt10Smart: number;
+    ndcgAt10Cheapest: number;
+    ndcgAt10Before: number;
+    ndcgAt10After: number;
   };
 };
 

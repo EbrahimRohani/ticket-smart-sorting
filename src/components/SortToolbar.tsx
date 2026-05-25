@@ -8,18 +8,19 @@ type Props = {
   count: number;
   sort: "price" | "smart";
   metrics: {
-    ndcgAt5Price: number;
-    ndcgAt5Smart: number;
-    ndcgAt10Price: number;
-    ndcgAt10Smart: number;
+    ndcgAt10Cheapest: number;
+    ndcgAt10Before: number;
+    ndcgAt10After: number;
   };
 };
 
 export function SortToolbar({ search, count, sort, metrics }: Props) {
   const searchQuery = `searchId=${search.id}`;
+  const ndcgGain = metrics.ndcgAt10After - metrics.ndcgAt10Before;
+  const ndcgGainLabel = `${ndcgGain >= 0 ? "+" : ""}${ndcgGain.toFixed(3)}`;
 
   return (
-    <>
+    <div className="sort-toolbar-sticky">
       <div className="toolbar">
         <h1>
           {toPersianDigits(count)} پرواز {search.originCityFa} به {search.destinationCityFa}
@@ -47,18 +48,18 @@ export function SortToolbar({ search, count, sort, metrics }: Props) {
       </div>
       <div className="metrics-strip" aria-label="مقایسه NDCG">
         <span className="metric-pill">
-          NDCG@5 ارزان‌ترین <strong>{metrics.ndcgAt5Price.toFixed(3)}</strong>
-        </span>
-        <span className="metric-pill smart">
-          NDCG@5 هوشمند <strong>{metrics.ndcgAt5Smart.toFixed(3)}</strong>
+          NDCG@10 | Cheapest <strong>{metrics.ndcgAt10Cheapest.toFixed(3)}</strong>
         </span>
         <span className="metric-pill">
-          NDCG@10 ارزان‌ترین <strong>{metrics.ndcgAt10Price.toFixed(3)}</strong>
+          NDCG@10 | Before <strong>{metrics.ndcgAt10Before.toFixed(3)}</strong>
         </span>
         <span className="metric-pill smart">
-          NDCG@10 هوشمند <strong>{metrics.ndcgAt10Smart.toFixed(3)}</strong>
+          NDCG@10 | After <strong>{metrics.ndcgAt10After.toFixed(3)}</strong>
+        </span>
+        <span className="metric-pill smart">
+          NDCG@10 | Gain <strong>{ndcgGainLabel}</strong>
         </span>
       </div>
-    </>
+    </div>
   );
 }

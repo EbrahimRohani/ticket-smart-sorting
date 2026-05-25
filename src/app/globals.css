@@ -302,6 +302,14 @@ button {
   direction: rtl;
 }
 
+.sort-toolbar-sticky {
+  position: sticky;
+  top: 80px;
+  z-index: 15;
+  padding-bottom: 12px;
+  background: var(--color-background);
+}
+
 .toolbar {
   height: 50px;
   display: flex;
@@ -355,8 +363,10 @@ button {
 
 .metric-pill {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   min-height: 30px;
   padding: 4px 10px;
   border-radius: 999px;
@@ -364,6 +374,7 @@ button {
   border: 1px solid var(--color-outline);
   color: var(--color-text-medium);
   font-size: 12px;
+  line-height: 1.35;
 }
 
 .metric-pill strong {
@@ -1036,6 +1047,10 @@ button {
     align-items: flex-start;
     flex-direction: column;
     padding: 14px;
+  }
+
+  .sort-toolbar-sticky {
+    top: 64px;
   }
 
   .flight-card-body,

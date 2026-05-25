@@ -3,7 +3,11 @@ import { z } from "zod";
 import { runRankingForSearch } from "@/lib/ranking-service";
 
 const schema = z.object({
-  searchQueryId: z.string().min(1)
+  interactionId: z.string().min(1).optional(),
+  phase: z.enum(["before", "after"]).optional(),
+  searchQueryId: z.string().min(1),
+  sessionStage: z.number().int().min(0).max(7).optional(),
+  sessionTicketId: z.string().min(1).optional()
 });
 
 export async function POST(request: Request) {
@@ -12,6 +16,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const result = await runRankingForSearch(parsed.data.searchQueryId);
+  const { searchQueryId, ...context } = parsed.data;
+  const result = await runRankingForSearch(searchQueryId, context);
   return NextResponse.json(result);
 }

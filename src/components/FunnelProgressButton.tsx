@@ -46,6 +46,28 @@ export function FunnelProgressButton({
     setSaving(true);
     setError(null);
     try {
+      const interactionId = selectedStage > 0 ? createInteractionId() : null;
+      const sessionPayload = interactionId
+        ? {
+            interactionId,
+            searchQueryId,
+            sessionStage: selectedStage,
+            sessionTicketId: ticketId
+          }
+        : null;
+
+      if (sessionPayload) {
+        const beforeResponse = await fetch("/api/ranking/run", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...sessionPayload, phase: "before" })
+        });
+
+        if (!beforeResponse.ok) {
+          throw new Error("Failed to capture the before ranking.");
+        }
+      }
+
       const response = await fetch(`/api/tickets/${ticketId}`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
@@ -59,7 +81,7 @@ export function FunnelProgressButton({
       const rankingResponse = await fetch("/api/ranking/run", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ searchQueryId })
+        body: JSON.stringify(sessionPayload ? { ...sessionPayload, phase: "after" } : { searchQueryId })
       });
 
       if (!rankingResponse.ok) {
@@ -140,4 +162,12 @@ export function FunnelProgressButton({
       ) : null}
     </>
   );
+}
+
+function createInteractionId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }

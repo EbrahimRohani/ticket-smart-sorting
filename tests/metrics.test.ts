@@ -2,7 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { clampFunnelStage, deriveFunnelSelection, deriveFunnelStage } from "../src/lib/funnel";
 import { dcg, ndcg } from "../src/lib/metrics";
-import { evaluateOrders, sortByPrice, sortBySmartScore, type RankableTicket } from "../src/lib/ranking";
+import {
+  evaluateOrders,
+  evaluateSessionOrder,
+  evaluateTicketOrder,
+  sortByPrice,
+  sortBySmartScore,
+  type RankableTicket
+} from "../src/lib/ranking";
+import {
+  buildSessionNdcgMetrics,
+  findLatestCompletedSessionPair
+} from "../src/lib/session-metrics";
 
 test("dcg gives higher weight to relevant items near the top", () => {
   assert.ok(dcg([4, 0, 0], 3) > dcg([0, 0, 4], 3));
@@ -69,4 +80,149 @@ test("smart sorting can beat price sorting on labeled tickets", () => {
   assert.equal(sortBySmartScore(tickets)[0].id, "mid-best");
   const metrics = evaluateOrders(tickets);
   assert.ok(metrics.ndcgAt5Smart > metrics.ndcgAt5Price);
+});
+
+test("smart sorting prioritizes deeper funnel progress", () => {
+  const tickets: RankableTicket[] = [
+    {
+      id: "cheap-stage-one",
+      price: 100,
+      durationMinutes: 180,
+      stops: 0,
+      baggageKg: 30,
+      seatCount: 9,
+      departureTime: "10:00",
+      manualRelevance: 1,
+      smartScore: 0.99
+    },
+    {
+      id: "stage-seven",
+      price: 300,
+      durationMinutes: 220,
+      stops: 0,
+      baggageKg: 20,
+      seatCount: 4,
+      departureTime: "05:30",
+      manualRelevance: 7,
+      smartScore: 0.2
+    }
+  ];
+
+  assert.equal(sortBySmartScore(tickets)[0].id, "stage-seven");
+});
+
+test("a stored smart order can be evaluated against updated labels", () => {
+  const tickets: RankableTicket[] = [
+    {
+      id: "old-top",
+      price: 100,
+      durationMinutes: 180,
+      stops: 0,
+      baggageKg: 30,
+      seatCount: 9,
+      departureTime: "10:00",
+      manualRelevance: 1,
+      smartScore: 0.9
+    },
+    {
+      id: "new-top",
+      price: 300,
+      durationMinutes: 220,
+      stops: 0,
+      baggageKg: 20,
+      seatCount: 4,
+      departureTime: "05:30",
+      manualRelevance: 7,
+      smartScore: 0.2
+    }
+  ];
+
+  assert.ok(evaluateTicketOrder(tickets, ["old-top", "new-top"], 2) < 1);
+  assert.equal(evaluateTicketOrder(tickets, ["new-top", "old-top"], 2), 1);
+});
+
+test("session ndcg treats only the selected ticket as relevant", () => {
+  assert.equal(evaluateSessionOrder(["selected", "other"], "selected", 2), 1);
+  assert.ok(evaluateSessionOrder(["other", "selected"], "selected", 2) < 1);
+  assert.equal(evaluateSessionOrder(["other", "another"], "selected", 2), 0);
+});
+
+test("session metrics compare cheapest, before, and after orders for one interaction", () => {
+  const tickets: RankableTicket[] = [
+    {
+      id: "cheap",
+      price: 100,
+      durationMinutes: 180,
+      stops: 0,
+      baggageKg: 30,
+      seatCount: 9,
+      departureTime: "10:00",
+      manualRelevance: 0,
+      smartScore: 0.9
+    },
+    {
+      id: "selected",
+      price: 300,
+      durationMinutes: 220,
+      stops: 0,
+      baggageKg: 20,
+      seatCount: 4,
+      departureTime: "05:30",
+      manualRelevance: 6,
+      smartScore: 0.2
+    }
+  ];
+  const pair = {
+    afterSmartOrder: ["selected", "cheap"],
+    beforeSmartOrder: ["cheap", "selected"],
+    interactionId: "interaction-1",
+    sessionStage: 6,
+    sessionTicketId: "selected"
+  };
+
+  assert.deepEqual(buildSessionNdcgMetrics(tickets, pair, 2), {
+    ndcgAt10After: 1,
+    ndcgAt10Before: evaluateSessionOrder(["cheap", "selected"], "selected", 2),
+    ndcgAt10Cheapest: evaluateSessionOrder(["cheap", "selected"], "selected", 2)
+  });
+});
+
+test("session pair selection uses matching before and after interaction ids", () => {
+  const runs = [
+    {
+      featureConfig: JSON.stringify({
+        interactionId: "newer",
+        phase: "after",
+        sessionStage: 6,
+        sessionTicketId: "selected",
+        smartOrder: ["selected", "cheap"]
+      })
+    },
+    {
+      featureConfig: JSON.stringify({
+        interactionId: "unrelated",
+        phase: "before",
+        sessionStage: 6,
+        sessionTicketId: "selected",
+        smartOrder: ["cheap", "selected"]
+      })
+    },
+    {
+      featureConfig: JSON.stringify({
+        interactionId: "newer",
+        phase: "before",
+        sessionStage: 6,
+        sessionTicketId: "selected",
+        smartOrder: ["cheap", "selected"]
+      })
+    }
+  ];
+
+  assert.deepEqual(findLatestCompletedSessionPair(runs), {
+    afterSmartOrder: ["selected", "cheap"],
+    beforeSmartOrder: ["cheap", "selected"],
+    interactionId: "newer",
+    sessionStage: 6,
+    sessionTicketId: "selected"
+  });
 });

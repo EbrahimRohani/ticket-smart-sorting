@@ -1,6 +1,12 @@
 import { ResultsPage } from "@/components/ResultsPage";
 import { evaluateOrders, sortByPrice, sortBySmartScore } from "@/lib/ranking";
 import { prisma } from "@/lib/prisma";
+import {
+  buildSessionNdcgMetrics,
+  findLatestCompletedSessionPair
+} from "@/lib/session-metrics";
+
+export const dynamic = "force-dynamic";
 
 type PageProps = {
   searchParams?: Promise<{
@@ -43,6 +49,20 @@ export default async function Home({ searchParams }: PageProps) {
     orderBy: { price: "asc" }
   });
   const tickets = sort === "smart" ? sortBySmartScore(allTickets) : sortByPrice(allTickets);
+  const currentMetrics = evaluateOrders(allTickets);
+  const recentRuns = await prisma.rankingRun.findMany({
+    where: { searchQueryId: search.id },
+    orderBy: { createdAt: "desc" },
+    take: 50
+  });
+  const sessionPair = findLatestCompletedSessionPair(recentRuns);
+  const comparisonMetrics = sessionPair
+    ? buildSessionNdcgMetrics(allTickets, sessionPair, 10)
+    : {
+        ndcgAt10Cheapest: currentMetrics.ndcgAt10Price,
+        ndcgAt10Before: currentMetrics.ndcgAt10Smart,
+        ndcgAt10After: currentMetrics.ndcgAt10Smart
+      };
 
   return (
     <ResultsPage
@@ -50,7 +70,7 @@ export default async function Home({ searchParams }: PageProps) {
       tickets={tickets}
       allTickets={allTickets}
       sort={sort}
-      metrics={evaluateOrders(allTickets)}
+      metrics={comparisonMetrics}
     />
   );
 }

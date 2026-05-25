@@ -1,5 +1,11 @@
 import { prisma } from "./prisma";
-import { evaluateOrders, fallbackScores, featureVector, type RankableTicket } from "./ranking";
+import {
+  evaluateOrders,
+  fallbackScores,
+  featureVector,
+  sortBySmartScore,
+  type RankableTicket
+} from "./ranking";
 
 type RankingResponse = {
   model_type: string;
@@ -13,7 +19,17 @@ type RankingResponse = {
   feature_config?: string;
 };
 
-export async function runRankingForSearch(searchQueryId: string) {
+export type RankingRunContext = {
+  interactionId?: string;
+  phase?: "before" | "after";
+  sessionStage?: number;
+  sessionTicketId?: string;
+};
+
+export async function runRankingForSearch(
+  searchQueryId: string,
+  context: RankingRunContext = {}
+) {
   const tickets = await prisma.ticketSolution.findMany({
     where: { searchQueryId },
     orderBy: { price: "asc" }
@@ -40,32 +56,31 @@ export async function runRankingForSearch(searchQueryId: string) {
     ...ticket,
     smartScore: scores[ticket.id] ?? ticket.smartScore
   }));
-  const metrics = serviceResult?.metrics
-    ? {
-        ndcgAt5Price: serviceResult.metrics.ndcg_at_5_price,
-        ndcgAt5Smart: serviceResult.metrics.ndcg_at_5_smart,
-        ndcgAt10Price: serviceResult.metrics.ndcg_at_10_price,
-        ndcgAt10Smart: serviceResult.metrics.ndcg_at_10_smart
-      }
-    : evaluateOrders(updatedTickets);
+  const metrics = evaluateOrders(updatedTickets);
+  const smartOrder = sortBySmartScore(updatedTickets).map((ticket) => ticket.id);
 
   const run = await prisma.rankingRun.create({
     data: {
       searchQueryId,
       modelType,
-      featureConfig:
-        serviceResult?.feature_config ??
-        JSON.stringify({
-          source: "typescript fallback",
-          features: [
-            "price",
-            "durationMinutes",
-            "stops",
-            "baggageKg",
-            "seatCount",
-            "departureTime"
-          ]
-        }),
+      featureConfig: JSON.stringify({
+        source: serviceResult?.feature_config ? "ranking service" : "typescript fallback",
+        serviceFeatureConfig: serviceResult?.feature_config ?? null,
+        features: [
+          "manualRelevance",
+          "price",
+          "durationMinutes",
+          "stops",
+          "baggageKg",
+          "seatCount",
+          "departureTime"
+        ],
+        smartOrder,
+        interactionId: context.interactionId ?? null,
+        phase: context.phase ?? null,
+        sessionStage: context.sessionStage ?? null,
+        sessionTicketId: context.sessionTicketId ?? null
+      }),
       ...metrics
     }
   });

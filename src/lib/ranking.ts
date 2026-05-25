@@ -20,8 +20,9 @@ export function sortByPrice<T extends RankableTicket>(tickets: T[]) {
 
 export function sortBySmartScore<T extends RankableTicket>(tickets: T[]) {
   return [...tickets].sort((a, b) => {
+    const relevanceDiff = b.manualRelevance - a.manualRelevance;
     const scoreDiff = (b.smartScore ?? fallbackScore(b, tickets)) - (a.smartScore ?? fallbackScore(a, tickets));
-    return scoreDiff || a.price - b.price;
+    return relevanceDiff || scoreDiff || a.price - b.price;
   });
 }
 
@@ -37,11 +38,38 @@ export function evaluateOrders(tickets: RankableTicket[]) {
   };
 }
 
+export function evaluateTicketOrder(tickets: RankableTicket[], orderedTicketIds: string[], k = 10) {
+  const ticketById = new Map(tickets.map((ticket) => [ticket.id, ticket]));
+  const orderedTickets = orderedTicketIds.flatMap((id) => {
+    const ticket = ticketById.get(id);
+    return ticket ? [ticket] : [];
+  });
+  const orderedTicketSet = new Set(orderedTickets.map((ticket) => ticket.id));
+  const missingTickets = tickets.filter((ticket) => !orderedTicketSet.has(ticket.id));
+  const labels = [...orderedTickets, ...sortBySmartScore(missingTickets)].map(
+    (ticket) => ticket.manualRelevance
+  );
+
+  return roundMetric(ndcg(labels, k));
+}
+
+export function evaluateSessionOrder(orderedTicketIds: string[], sessionTicketId: string, k = 10) {
+  const labels = orderedTicketIds.map((id) => (id === sessionTicketId ? 1 : 0));
+  return roundMetric(ndcg(labels, k));
+}
+
 export function fallbackScores<T extends RankableTicket>(tickets: T[]) {
   return new Map(tickets.map((ticket) => [ticket.id, fallbackScore(ticket, tickets)]));
 }
 
 export function fallbackScore<T extends RankableTicket>(ticket: T, cohort: T[]) {
+  const relevanceScore = clampedRelevance(ticket.manualRelevance);
+  const qualityScore = qualityHeuristicScore(ticket, cohort);
+
+  return (relevanceScore + qualityScore * 0.01) / 7.01;
+}
+
+function qualityHeuristicScore<T extends RankableTicket>(ticket: T, cohort: T[]) {
   const prices = cohort.map((item) => item.price);
   const durations = cohort.map((item) => item.durationMinutes);
   const baggage = cohort.map((item) => item.baggageKg);
@@ -64,6 +92,7 @@ export function fallbackScore<T extends RankableTicket>(ticket: T, cohort: T[]) 
 
 export function featureVector<T extends RankableTicket>(ticket: T, cohort: T[]) {
   return {
+    manual_relevance_score: clampedRelevance(ticket.manualRelevance) / 7,
     price: ticket.price,
     inverse_price_score: inverseNormalized(ticket.price, cohort.map((item) => item.price)),
     duration_minutes: ticket.durationMinutes,
@@ -90,6 +119,10 @@ function normalized(value: number, values: number[]) {
 
 function inverseNormalized(value: number, values: number[]) {
   return 1 - normalized(value, values);
+}
+
+function clampedRelevance(value: number) {
+  return Math.min(Math.max(value, 0), 7);
 }
 
 function parseClock(clock: string) {

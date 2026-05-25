@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 
 FEATURE_ORDER = [
+    "manual_relevance_score",
     "price",
     "inverse_price_score",
     "duration_minutes",
@@ -142,7 +143,8 @@ def heuristic_scores(tickets: list[TicketPayload]) -> np.ndarray:
     scores = []
     for ticket in tickets:
         features = ticket.features
-        score = (
+        relevance_score = min(max(float(ticket.relevance), 0), 7)
+        quality_score = (
             features.get("inverse_price_score", 0) * 0.42
             + max(0, 1 - features.get("stops", 0) * 0.38) * 0.2
             + features.get("inverse_duration_score", 0) * 0.16
@@ -150,6 +152,7 @@ def heuristic_scores(tickets: list[TicketPayload]) -> np.ndarray:
             + min(features.get("seat_count", 0) / 9, 1) * 0.06
             + features.get("departure_comfort_score", 0) * 0.06
         )
+        score = (relevance_score + quality_score * 0.01) / 7.01
         scores.append(score)
     return normalize(np.array(scores, dtype=float))
 
